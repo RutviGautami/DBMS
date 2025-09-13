@@ -1,0 +1,213 @@
+ --Lab 8 Perform SQL queries for Group by with having and Order by 
+-- Table: SALES_DATA 
+ USE LAB;
+
+ CREATE TABLE SALES_DATA(
+ REGION VARCHAR(20),
+ APRODUCT VARCHAR(20),
+ AMOUNT INT,
+ AYEAR INT
+ );
+ TRUNCATE TABLE SALES_DATA;
+
+EXEC SP_RENAME  'SALES_DATA.PRODUCT' ,'APRODUCT';
+EXEC SP_RENAME  'SALES_DATA.YEAR' ,'AYEAR';
+ INSERT INTO SALES_DATA VALUES 
+('North America','Watch',1500,2023), 
+('Europe','Mobile',1200,2023), 
+('Asia','Watch',1800,2023), 
+('North America','TV',900 ,2024), 
+('Europe',' Watch',2000,2024), 
+('Asia','Mobile',1000,2024), 
+('North America','Mobile', 1600 ,2023), 
+('Europe','TV',1500,2023), 
+('Asia','TV',1100, 2024), 
+('North America','Watch',1700,2024)
+
+SELECT * FROM SALES_DATA;
+--Part – A: 
+--1. Display Total Sales Amount by Region. 
+     SELECT REGION,
+     SUM(AMOUNT) AS TOTAL_SALES
+     FROM SALES_DATA
+     GROUP BY REGION
+     ORDER BY SUM(AMOUNT);
+
+--2. Display Average Sales Amount by Product 
+     SELECT APRODUCT,
+     AVG(AMOUNT) AS AVG_SALES
+     FROM SALES_DATA
+     GROUP BY APRODUCT
+     ORDER BY AVG(AMOUNT);
+
+--3. Display Maximum Sales Amount by Year
+     SELECT AYEAR,
+     MAX(AMOUNT) AS MAX_SALES
+     FROM SALES_DATA
+     GROUP BY AYEAR
+     ORDER BY MAX(AMOUNT);
+
+--4. Display Minimum Sales Amount by Region and Year 
+      SELECT REGION,AYEAR,
+     MIN(AMOUNT) AS MIN_SALES
+     FROM SALES_DATA
+     GROUP BY REGION,AYEAR
+     ORDER BY MIN(AMOUNT);
+
+--5. Count of Products Sold by Region
+       SELECT REGION,
+       COUNT(APRODUCT) AS TOTAL_PRODUCT
+       FROM SALES_DATA
+       GROUP BY REGION
+       ORDER BY COUNT(APRODUCT);
+
+--6. Display Sales Amount by Year and Product 
+      SELECT  AYEAR,APRODUCT,
+      COUNT(AMOUNT) AS SALES_AMOUNT
+      FROM SALES_DATA
+      GROUP BY AYEAR,APRODUCT;
+      
+
+
+
+--7. Display Regions with Total Sales Greater Than 5000 
+--Region Product Sales_Amount Year 
+    SELECT REGION,
+     SUM(AMOUNT) AS TOTAL_SALES
+     FROM SALES_DATA
+     GROUP BY REGION
+     HAVING SUM(AMOUNT)>5000;
+
+--8. Display Products with Average Sales Less Than 10000 
+     SELECT APRODUCT,
+     AVG(AMOUNT) AS AVG_SALES
+     FROM SALES_DATA
+     GROUP BY APRODUCT
+     HAVING AVG(AMOUNT)<10000;
+
+
+--9. Display Years with Maximum Sales Exceeding 500 
+    SELECT AYEAR,
+     MAX(AMOUNT) AS MAX_SALES
+     FROM SALES_DATA
+     GROUP BY AYEAR
+     HAVING MAX(AMOUNT)>500;
+
+--10. Display Regions with at Least 3 Distinct Products Sold.
+SELECT  REGION,COUNT(APRODUCT) AS APRODUCT
+ FROM SALES_DATA
+ GROUP BY REGION
+ HAVING COUNT(APRODUCT)>=3;
+
+--11. Display Years with Minimum Sales Less Than 1000
+SELECT AYEAR,
+ MIN(AMOUNT) AS MIN_SALES
+ FROM SALES_DATA
+ GROUP BY AYEAR
+ HAVING MIN(AMOUNT)<1000;
+
+--12. Display Total Sales Amount by Region for Year 2023, Sorted by Total Amount 
+SELECT REGION,AYEAR,
+ SUM(AMOUNT) AS TOTAL_SALES
+ FROM SALES_DATA
+ GROUP BY REGION,AYEAR
+ HAVING AYEAR=2023
+ ORDER BY SUM(AMOUNT);
+
+--13. Find the Region Where 'Mobile' Had the Lowest Total Sales Across All Years.
+SELECT REGION,
+ MIN(AMOUNT) AS LOWEST_SALES
+ FROM SALES_DATA
+ WHERE APRODUCT='MOBILE'
+ GROUP BY REGION;
+
+--14. Find the Product with the Highest Sales Across All Regions in 2023. 
+      SELECT APRODUCT,
+MAX(AMOUNT) AS MAX_SALES
+ FROM SALES_DATA
+ WHERE AYEAR=2023
+ GROUP BY APRODUCT;
+
+--15. Find Regions Where 'TV' Sales in 2023 Were Greater Than 1000. 
+SELECT REGION,
+ SUM(AMOUNT) AS TOTAL_SALES
+ FROM SALES_DATA
+ WHERE APRODUCT='TV' AND AYEAR=2023
+ GROUP BY REGION
+ HAVING SUM(AMOUNT)>1000;
+
+
+--Part – B: 
+--1. Display Count of Orders by Year and Region, Sorted by Year and Region
+     SELECT REGION,AYEAR,
+ COUNT(AMOUNT) AS COUNT_SALES
+ FROM SALES_DATA
+ GROUP BY REGION,AYEAR
+ ORDER BY REGION,AYEAR;
+
+--2. Display Regions with Maximum Sales Amount Exceeding 1000 in Any Year, Sorted by Region
+SELECT REGION,AYEAR,
+ MAX(AMOUNT) AS MAX_SALES
+ FROM SALES_DATA
+ GROUP BY REGION,AYEAR
+ HAVING MAX(AMOUNT)>1000
+ ORDER BY REGION;
+
+--3. Display Years with Total Sales Amount Less Than 10000, Sorted by Year Descending 
+SELECT AYEAR,
+ SUM(AMOUNT) AS TOTAL_SALES
+ FROM SALES_DATA
+ GROUP BY AYEAR
+ HAVING SUM(AMOUNT)<10000
+ ORDER BY AYEAR DESC;
+
+--4. Display Top 3 Regions by Total Sales Amount in Year 2024 
+SELECT TOP 3 REGION,
+ SUM(AMOUNT) AS TOTAL_SALES
+ FROM SALES_DATA
+ WHERE AYEAR=2024
+ GROUP BY REGION;
+
+--5. Find the Year with the Lowest Total Sales Across All Regions.
+SELECT REGION,MAX(AYEAR) AS AYEAR,
+ MIN(AMOUNT) AS MIN_SALES
+ FROM SALES_DATA
+ GROUP BY REGION;
+
+--Part – C: 
+--1. Display Products with Average Sales Amount Between 1000 and 2000, Ordered by Product Name
+SELECT APRODUCT,
+ AVG(AMOUNT) AS AVG_SALES
+ FROM SALES_DATA
+ GROUP BY APRODUCT
+ HAVING AVG(AMOUNT) BETWEEN 1000 AND 2000
+ ORDER BY APRODUCT;
+
+--2. Display Years with More Than 1 Orders from Each Region 
+SELECT AYEAR,REGION,
+ COUNT(AMOUNT) AS ORDERS
+ FROM SALES_DATA
+ GROUP BY REGION,AYEAR
+ HAVING COUNT(AMOUNT)>1;
+
+--3. Display Regions with Average Sales Amount Above 1500 in Year 2023 sort by amount in descending. 
+SELECT REGION,
+ AVG(AMOUNT) AS AVG_SALES
+ FROM SALES_DATA
+ WHERE AYEAR=2023
+ GROUP BY REGION
+ HAVING AVG(AMOUNT)>1500
+ ORDER BY AVG(AMOUNT) DESC;
+
+--4. Find out region wise duplicate product.
+SELECT REGION,COUNT(APRODUCT) AS DUPLICATE_PRODUCT
+ FROM SALES_DATA
+ GROUP BY REGION
+ HAVING COUNT(APRODUCT)>1;
+
+--5. Find out year wise duplicate product.
+SELECT AYEAR,
+ COUNT(APRODUCT) AS DUPLICATE_PRODUCT
+ FROM SALES_DATA
+ GROUP BY AYEAR
+ HAVING COUNT(APRODUCT)>1
